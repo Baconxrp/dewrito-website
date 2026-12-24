@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your listing • Dewrito.net</title>
+  <link rel="stylesheet" href="site.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="cosmic-bg"></div>
+  <div class="starfield"></div>
+  <header class="nav">
+    <div class="logo"><a href="index.html"><img src="logo-full.png" alt="dewrito.net" class="logo-full"></a></div>
+    <nav>
+      <a href="index.html">HOME</a>
+      <a href="listing.html">MY LISTING</a>
+    </nav>
+    <a href="index.html#community" class="btn-get-started">DIRECTORY</a>
+  </header>
+  <main class="account">
+    <h1>Your community listing</h1>
+    <p class="lead">Sign in to add a picture link and a theme. You can only edit a listing your account created.</p>
+    <p class="status" id="status"></p>
+
+    <section class="panel" id="authPanel">
+      <h2>Account</h2>
+      <div class="row">
+        <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username"></div>
+        <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="6"></div>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="loginBtn" type="button">Log in</button>
+        <button class="btn secondary" id="signupBtn" type="button">Create account</button>
+        <button class="btn support-btn" id="logoutBtn" type="button" hidden>Log out</button>
+      </div>
+      <p class="hint">New accounts need the confirmation email before login works.</p>
+    </section>
+
+    <section class="panel" id="editor" hidden>
+      <h2 id="editorTitle">New listing</h2>
+      <div class="row">
+        <div class="field"><label for="name">Display name</label><input id="name" maxlength="30"></div>
+        <div class="field"><label for="platform">Platform</label>
+          <select id="platform"><option>Matrix</option><option>Fluxer</option></select>
+        </div>
+      </div>
+      <div class="field" id="matrixFields">
+        <label>Matrix address</label>
+        <div class="row">
+          <input id="room" placeholder="#room">
+          <input id="host" placeholder="server.tld">
+        </div>
+      </div>
+      <div class="field" id="fluxerFields" hidden>
+        <label for="fluxer">Fluxer invite URL</label>
+        <input id="fluxer" placeholder="https://">
+      </div>
+      <div class="row">
+        <div class="field"><label for="category">Category</label>
+          <select id="category">
+            <option>Gaming</option><option>Politics & Opinion</option><option>Art & Music</option>
+            <option>Entertainment</option><option>Education</option><option>Science & Technology</option>
+            <option>Content Creator</option><option>Anime & Manga</option><option>Movies & TV</option>
+            <option>Vtuber</option><option>Furry</option><option>LGBT+</option><option selected>Other</option>
+          </select>
+        </div>
+        <div class="field"><label for="language">Language</label>
+          <select id="language">
+            <option>English</option><option>Russian</option><option>Spanish</option><option>German</option>
+            <option>French</option><option>Chinese</option><option>Portuguese</option><option>Other</option>
+          </select>
+        </div>
+        <div class="field"><label for="rating">Rating</label>
+          <select id="rating"><option>SFW</option><option>NSFW</option></select>
+        </div>
+      </div>
+      <div class="field"><label for="description">Description</label><textarea id="description" maxlength="90"></textarea></div>
+      <div class="row">
+        <div class="field"><label for="image">Image link (https)</label><input id="image" placeholder="https://example.com/cover.jpg"></div>
+        <div class="field"><label for="theme">Theme</label>
+          <select id="theme">
+            <option value="none">None</option>
+            <option value="sparkles">Sparkles</option>
+            <option value="zigzags">Zigzags</option>
+          </select>
+        </div>
+      </div>
+      <p class="hint">Sparkles and zigzags show on the homepage only while the room is boosted and not pinned. Older listings have no owner until one is set in Supabase.</p>
+      <button class="btn primary" id="saveBtn" type="button">Save listing</button>
+      <button class="btn secondary" id="newBtn" type="button">New listing</button>
+    </section>
+
+    <section class="panel" id="minePanel" hidden>
+      <h2>Your listings</h2>
+      <div class="mine" id="mine"></div>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/listings.js"></script>
+  <script>
+    const L = window.DewritoListings;
+    const db = L && L.supabaseClient;
+    const statusEl = document.getElementById('status');
+    let user = null;
+    let editingId = null;
+
+    const say = (t) => { statusEl.textContent = t || ''; };
+    const val = (id) => document.getElementById(id).value.trim();
+
+    function togglePlatform() {
+      const flux = document.getElementById('platform').value === 'Fluxer';
+      document.getElementById('fluxerFields').hidden = !flux;
+      document.getElementById('matrixFields').hidden = flux;
+    }
+    document.getElementById('platform').addEventListener('change', togglePlatform);
+
+    function currentUrl() {
+      if (document.getElementById('platform').value === 'Fluxer') return val('fluxer');
+      const room = val('room');
+      const host = val('host');
+      return room && host ? `${room}:${host}` : '';
+    }
+
+    function fillForm(row) {
+      editingId = row ? row.id : null;
+      document.getElementById('editorTitle').textContent = row ? 'Edit listing' : 'New listing';
+      document.getElementById('name').value = row?.name || '';
+      document.getElementById('platform').value = row?.platform || 'Matrix';
+      document.getElementById('category').value = row?.category || 'Other';
+      document.getElementById('language').value = row?.language || 'English';
+      document.getElementById('rating').value = row?.content_rating || 'SFW';
+      document.getElementById('description').value = row?.description || '';
+      document.getElementById('image').value = row?.image_url || '';
+      document.getElementById('theme').value = row?.theme || 'none';
+      const url = row?.url || '';
+      if ((row?.platform || 'Matrix') === 'Fluxer') {
+        document.getElementById('fluxer').value = url;
+        document.getElementById('room').value = '';
+        document.getElementById('host').value = '';
+      } else {
+        const cut = url.indexOf(':');
+        document.getElementById('room').value = cut > 0 ? url.slice(0, cut) : url;
+        document.getElementById('host').value = cut > 0 ? url.slice(cut + 1) : '';
+        document.getElementById('fluxer').value = '';
+      }
+      togglePlatform();
+    }
+
+    function readPayload() {
+      const platform = document.getElementById('platform').value;
+      const url = currentUrl();
+      const image = val('image');
+      const theme = document.getElementById('theme').value;
+      const ad = {
+        name: val('name'), url, platform,
+        description: val('description'),
+        category: document.getElementById('category').value,
+        language: document.getElementById('language').value,
+        content_rating: document.getElementById('rating').value,
+        image_url: image || null,
+        theme: theme || 'none'
+      };
+      if (!ad.name) throw new Error('Add a display name.');
+      if (!ad.url || L.safeHref(ad) === '#') throw new Error(platform === 'Fluxer' ? 'Use a full https invite link.' : 'Use a Matrix address like #room:server.tld');
+      if (L.isBlockedDomain(ad.url)) throw new Error('That homeserver is not accepted.');
+      if (L.matchesBannedWord(`${ad.name} ${ad.description}`)) throw new Error('That text is not allowed.');
+      if (ad.image_url && !/^https:\/\/\S+$/i.test(ad.image_url)) throw new Error('Image link must start with https://');
+      if (!['none', 'sparkles', 'zigzags'].includes(ad.theme)) throw new Error('Pick a theme.');
+      return ad;
+    }
+
+    async function refreshMine() {
+      const box = document.getElementById('mine');
+      const { data, error } = await db.from('community_ads').select('*').eq('owner_id', user.id).order('created_at', { ascending: false });
+      if (error) { say(error.message); return; }
+      const rows = data || [];
+      box.innerHTML = rows.length ? '' : '<p class="hint">No listings on this account yet.</p>';
+      rows.forEach(row => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'rowbtn';
+        b.textContent = `${row.name} · ${row.url}`;
+        b.addEventListener('click', () => fillForm(row));
+        box.appendChild(b);
+      });
+    }
+
+    function showApp(session) {
+      user = session?.user || null;
+      const on = !!user;
+      document.getElementById('editor').hidden = !on;
+      document.getElementById('minePanel').hidden = !on;
+      document.getElementById('logoutBtn').hidden = !on;
+      document.getElementById('loginBtn').hidden = on;
+      document.getElementById('signupBtn').hidden = on;
+      if (on) {
+        say('Signed in as ' + user.email);
+        refreshMine();
+      }
+    }
+
+    document.getElementById('signupBtn').onclick = async () => {
+      say('Creating account…');
+      const { error } = await db.auth.signUp({
+        email: val('email'), password: document.getElementById('password').value,
+        options: { emailRedirectTo: location.origin + location.pathname }
+      });
+      say(error ? error.message : 'Check your email and confirm the account, then log in.');
+    };
+    document.getElementById('loginBtn').onclick = async () => {
+      say('Logging in…');
+      const { data, error } = await db.auth.signInWithPassword({ email: val('email'), password: document.getElementById('password').value });
+      if (error) return say(error.message);
+      showApp(data.session);
+    };
+    document.getElementById('logoutBtn').onclick = async () => {
+      await db.auth.signOut();
+      user = null;
+      showApp(null);
+      say('Logged out.');
+    };
+    document.getElementById('newBtn').onclick = () => fillForm(null);
+    document.getElementById('saveBtn').onclick = async () => {
+      try {
+        const ad = readPayload();
+        say('Saving…');
+        let error;
+        if (editingId) {
+          ({ error } = await db.from('community_ads').update(ad).eq('id', editingId).eq('owner_id', user.id));
+        } else {
+          const id = Math.random().toString(36).substring(2, 7).toUpperCase();
+          ({ error } = await db.from('community_ads').insert([{ ...ad, id, owner_id: user.id }]));
+          if (!error) editingId = id;
+        }
+        if (error) return say(error.message);
+        say(editingId ? 'Saved. Boost it with the memo ' + editingId + ' if it is not already paid.' : 'Saved.');
+        document.getElementById('editorTitle').textContent = 'Edit listing';
+        refreshMine();
+      } catch (e) { say(e.message); }
+    };
+
+    if (!db) say('Listing client failed to load.');
+    else db.auth.getSession().then(({ data }) => showApp(data.session));
+  </script>
+</body>
+</html>
