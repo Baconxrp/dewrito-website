@@ -785,3 +785,63 @@ body {
   position: relative;
   z-index: 4;
 }
+
+/* Softer 90s-anime cozy pass (mochiart-inspired) */
+:root {
+  --gold: #f5d76e;
+  --gold-bright: #ffe9a8;
+  --purple: #a78bfa;
+  --panel: rgba(20, 10, 35, 0.55);
+  --border: rgba(245, 215, 110, 0.28);
+}
+
+body {
+  font-family: 'Nunito', 'Rajdhani', system-ui, sans-serif;
+}
+
+.nav {
+  background: rgba(10, 5, 20, 0.55);
+  border-bottom: 1px solid rgba(245, 215, 110, 0.2);
+  backdrop-filter: blur(16px);
+}
+
+.nav a {
+  font-weight: 500;
+  letter-spacing: 0.4px;
+}
+
+.btn, .btn-get-started {
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.hero {
+  gap: 1.2rem;
+}
+
+.anime-girl {
+  filter: drop-shadow(0 0 25px rgba(167, 139, 250, 0.45));
+}
+
+.title-img {
+  filter: drop-shadow(0 0 20px rgba(245, 215, 110, 0.45));
+}
+
+.card, .feature, .hub, .support {
+  border-radius: 18px;
+  border: 1px solid rgba(245, 215, 110, 0.22);
+  background: rgba(15, 8, 30, 0.5);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(167, 139, 250, 0.25);
+}
+
+.section-label {
+  color: #ffe9a8;
+  letter-spacing: 2px;
+  font-weight: 600;
+}
