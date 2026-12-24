@@ -19,6 +19,7 @@
     <nav>
       <a href="#features">FEATURES</a>
       <a href="#community">COMMUNITY</a>
+      <a href="listing.html">MY LISTING</a>
       <a href="#register">REGISTER</a>
       <a href="#contact">CONTACT</a>
     </nav>
@@ -44,6 +45,7 @@
     <section class="boosted" id="community">
       <div class="section-label" id="boostLabel">BOOSTED COMMUNITIES • ALL</div>
       <div class="cards" id="boostCards"></div>
+      <p class="list-note"><a href="listing.html">List or edit your community</a></p>
     </section>
 
     <section class="features" id="features">
@@ -90,6 +92,8 @@
     </section>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/listings.js"></script>
   <script>
     const chars = ['hero-girl.png', 'hero-bear.png', 'hero-chibi.png', 'corgi.png'];
     let charIdx = 0;
@@ -98,61 +102,80 @@
       document.getElementById('heroChar').src = chars[charIdx];
     }, 8000);
 
-    // Boosted communities matching dewrito.net categories (SFW)
-    const categories = [
+    const fallback = [
       { name: 'ALL', items: [
-        { name: 'POLITICS', room: '#politics:dewrito.net', img: 'politics-card.jpg' },
-        { name: 'US POLITICS', room: '#us-politics:dewrito.net', img: 'us-politics-card.jpg' },
-        { name: 'BARK!', room: '#bark:dewrito.net', img: 'bark-card.jpg' }
-      ]},
-      { name: 'GAMING', items: [
-        { name: 'BARK! GAMING', room: '#bark:dewrito.net', img: 'bark-card.jpg' },
-        { name: 'GAMES', room: '#games:dewrito.net', img: 'tech-city.jpg' },
-        { name: '/V/ VIDEO GAMES', room: '#v:dewrito.net', img: 'tech-city.jpg' }
-      ]},
-      { name: 'POLITICS & OPINION', items: [
-        { name: 'POLITICS', room: '#politics:dewrito.net', img: 'politics-card.jpg' },
-        { name: 'US POLITICS', room: '#us-politics:dewrito.net', img: 'us-politics-card.jpg' },
-        { name: 'VEGAN SPACE', room: '#vegan:dewrito.net', img: 'library.jpg' }
-      ]},
-      { name: 'ANIME & MANGA', items: [
-        { name: 'OTAKU', room: '#otaku:dewrito.net', img: 'fantasy-forest.jpg' },
-        { name: '/A/ ANIME', room: '#a:dewrito.net', img: 'fantasy-forest.jpg' },
-        { name: '🌸 ANIME', room: '#anime:dewrito.net', img: 'fantasy-forest.jpg' }
-      ]},
-      { name: 'MOVIES & TV', items: [
-        { name: 'MOVIES & TV', room: '#movies:dewrito.net', img: 'library.jpg' },
-        { name: 'GLASGOW CLUB', room: '#glasgow:dewrito.net', img: 'library.jpg' },
-        { name: 'SCREEN TALK', room: '#screen:dewrito.net', img: 'library.jpg' }
-      ]},
-      { name: 'FURRY', items: [
-        { name: 'BARK!', room: '#bark:dewrito.net', img: 'bark-card.jpg' },
-        { name: 'FUZZY GAMERS', room: '#fuzzy:dewrito.net', img: 'bark-card.jpg' },
-        { name: 'PAW SPACE', room: '#paw:dewrito.net', img: 'bark-card.jpg' }
+        { name: 'POLITICS', room: '#politics:dewrito.net', img: 'politics-card.jpg', href: 'https://matrix.to/#/#politics:dewrito.net', theme: '' },
+        { name: 'US POLITICS', room: '#us-politics:dewrito.net', img: 'us-politics-card.jpg', href: 'https://matrix.to/#/#us-politics:dewrito.net', theme: '' },
+        { name: 'BARK!', room: '#bark:dewrito.net', img: 'bark-card.jpg', href: 'https://matrix.to/#/#bark:dewrito.net', theme: '' }
       ]}
     ];
-
+    const art = {
+      'Politics & Opinion': 'politics-card.jpg',
+      'Gaming': 'tech-city.jpg',
+      'Anime & Manga': 'fantasy-forest.jpg',
+      'Movies & TV': 'library.jpg',
+      'Furry': 'bark-card.jpg',
+      'Art & Music': 'fantasy-forest.jpg',
+      'Entertainment': 'library.jpg',
+      'Science & Technology': 'tech-city.jpg'
+    };
+    let groups = fallback;
     let catIdx = 0;
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;' }[c]));
+    }
+    function httpsImage(url) {
+      const u = String(url || '').trim();
+      return /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : '';
+    }
     function renderBoost() {
-      const cat = categories[catIdx];
+      const cat = groups[catIdx] || groups[0];
       document.getElementById('boostLabel').textContent = 'BOOSTED COMMUNITIES • ' + cat.name;
-      const container = document.getElementById('boostCards');
-      container.innerHTML = cat.items.map(item => `
-        <a href="https://matrix.to/#/${item.room}" class="card" target="_blank" rel="noopener">
-          <img src="${item.img}" alt="${item.name}">
+      document.getElementById('boostCards').innerHTML = cat.items.map(item => {
+        const theme = item.theme === 'sparkles' || item.theme === 'zigzags' ? item.theme : '';
+        return `<a href="${esc(item.href)}" class="card${theme ? ' theme-' + theme : ''}" target="_blank" rel="noopener">
+          <img src="${esc(item.img)}" alt="${esc(item.name)}">
           <img src="card-frame.jpg" class="card-frame" alt="">
-          <div class="card-overlay">
-            <h3>${item.name}</h3>
-            <p>${item.room}</p>
-          </div>
-        </a>
-      `).join('');
+          <div class="card-overlay"><h3>${esc(item.name)}</h3><p>${esc(item.room)}</p></div>
+        </a>`;
+      }).join('');
+    }
+    function cardFrom(listing) {
+      const img = httpsImage(listing.image_url) || art[listing.category] || 'fantasy-forest.jpg';
+      const theme = listing.tier === 'boosted' ? listing.theme : 'none';
+      return {
+        name: listing.name || 'Community',
+        room: listing.url || '',
+        img, href: listing.href || '#',
+        theme: theme === 'sparkles' || theme === 'zigzags' ? theme : ''
+      };
+    }
+    function groupsFrom(listings) {
+      const live = listings
+        .filter(l => (l.tier === 'pinned' || l.tier === 'boosted') && window.DewritoListings.passesContentRules(l))
+        .sort((a, b) => b.rank - a.rank || String(a.name).localeCompare(String(b.name)));
+      if (!live.length) return null;
+      const top = (rows) => rows.slice(0, 3).map(cardFrom);
+      const out = [{ name: 'ALL', items: top(live) }];
+      const cats = [...new Set(live.map(l => l.category).filter(Boolean))].sort();
+      cats.forEach(name => out.push({ name: name.toUpperCase(), items: top(live.filter(l => l.category === name)) }));
+      return out;
     }
     renderBoost();
     setInterval(() => {
-      catIdx = (catIdx + 1) % categories.length;
+      catIdx = (catIdx + 1) % groups.length;
       renderBoost();
     }, 10000);
+    if (window.DewritoListings) {
+      DewritoListings.load().then(({ listings }) => {
+        const next = groupsFrom(listings);
+        if (!next) return;
+        groups = next;
+        catIdx = 0;
+        renderBoost();
+      }).catch(() => {});
+    }
   </script>
 </body>
 </html>
