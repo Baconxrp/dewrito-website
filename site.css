@@ -78,10 +78,9 @@ body {
 
 .logo { display: flex; align-items: center; }
 .logo-full {
-  height: 42px;
+  height: 48px;
   width: auto;
-  mix-blend-mode: screen;
-  filter: drop-shadow(0 0 8px rgba(255, 211, 127, 0.35));
+  filter: drop-shadow(0 2px 6px rgba(8, 4, 16, 0.45));
 }
 .logo-text { display: none; }
 
@@ -159,8 +158,8 @@ main {
 .title-img {
   display: block;
   width: min(520px, 100%);
-  mix-blend-mode: screen;
-  filter: drop-shadow(0 8px 18px rgba(255, 211, 127, 0.25));
+  height: auto;
+  filter: drop-shadow(0 8px 16px rgba(8, 4, 16, 0.35));
   margin-bottom: 8px;
 }
 .tagline {
