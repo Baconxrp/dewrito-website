@@ -331,3 +331,91 @@ main {
 }
 
 .kicker{font-family:var(--font-head);color:var(--pink-text);font-size:.95rem;margin-bottom:6px;}
+
+
+/* Listing account + homepage card themes */
+.list-note { text-align: center; margin: 4px 0 18px; }
+.list-note a { color: var(--pink-text); font-family: var(--font-head); }
+
+.account {
+  width: min(760px, calc(100% - 28px));
+  margin: 28px auto 48px;
+}
+.account h1 {
+  font-family: var(--font-head);
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 8px;
+}
+.account .lead {
+  text-align: center;
+  color: var(--ink-soft);
+  margin-bottom: 18px;
+}
+.panel {
+  background: var(--glass);
+  border: 2px solid var(--glass-line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px;
+  margin-bottom: 14px;
+}
+.panel h2 { font-family: var(--font-head); font-size: 1.2rem; margin-bottom: 10px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.field { flex: 1; min-width: 180px; margin-bottom: 10px; }
+.field label { display: block; color: var(--ink-soft); font-size: 0.85rem; margin-bottom: 4px; }
+.field input, .field select, .field textarea {
+  width: 100%;
+  border-radius: 14px;
+  border: 2px solid var(--glass-line);
+  background: rgba(255,255,255,0.06);
+  color: var(--ink);
+  font: inherit;
+  padding: 10px 12px;
+}
+.field textarea { min-height: 72px; resize: vertical; }
+.account .status { min-height: 1.3em; color: var(--pink-text); margin: 8px 0; }
+.mine { display: flex; flex-direction: column; gap: 8px; }
+.mine button.rowbtn, .mine .rowbtn {
+  text-align: left;
+  width: 100%;
+  border-radius: 16px;
+  border: 2px solid var(--glass-line);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 10px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+.hint { color: var(--ink-soft); font-size: 0.9rem; }
+
+.card.theme-sparkles::before,
+.card.theme-zigzags::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.card-frame { z-index: 3; }
+.card-overlay { z-index: 4; }
+.card.theme-sparkles::before {
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,0.95) 0 1px, transparent 1.7px),
+    radial-gradient(circle, rgba(255,211,127,0.9) 0 1.2px, transparent 2px);
+  background-size: 86px 74px, 120px 96px;
+  animation: twinkle 2.6s ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+.card.theme-zigzags::before {
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 10px,
+    rgba(255, 163, 192, 0.35) 10px 12px
+  );
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.95; }
+}
